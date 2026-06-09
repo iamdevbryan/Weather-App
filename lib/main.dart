@@ -1,6 +1,22 @@
 import "package:flutter/material.dart";
+import 'dart:math' show pi;
+import './weather.dart' show Weather;
+import './time.dart' as Time;
 
-void main() => runApp(MyApp());
+void main() {
+  runApp(MyApp());
+}
+
+Weather weather = Weather(
+  temperature: 22,
+  description: "Sky is clear",
+  sunriseTimestamp: 1777437375,
+  humidity: 58,
+  windSpeed: 8.23,
+  timezoneOffset: 3600,
+);
+
+final DateTime time = Time.displayTime(weather.timezoneOffset);
 
 Widget infosTown({
   required String imagePath,
@@ -9,20 +25,20 @@ Widget infosTown({
 }) {
   return Column(
     children: <Widget>[
-      Container(child: Image.asset(imagePath), height: 30, width: 30),
+      SizedBox(height: 30, width: 30, child: Image.asset(imagePath)),
       DefaultTextStyle(
         style: const TextStyle(
           color: Color(0xFF151A20),
-          fontSize: 20,
-          fontWeight: FontWeight.w300,
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
         ),
         child: Text(infoTtile),
       ),
       DefaultTextStyle(
         style: const TextStyle(
           color: Color(0xFF151A20),
-          fontSize: 20,
-          fontWeight: FontWeight.w300,
+          fontSize: 23,
+          fontWeight: FontWeight.w400,
         ),
         child: Text(infoData),
       ),
@@ -57,74 +73,124 @@ class _WeatherPageState extends State<WeatherPage> {
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            IconButton(
-              onPressed: () => print("pressed"),
-              icon: Icon(Icons.menu),
-            ),
             Center(
-              child: DefaultTextStyle(
-                style: const TextStyle(color: Color(0xFF00020B), fontSize: 30),
-                child: Text("Karachi"),
+              child: Column(
+                spacing: 10,
+                children: [
+                  DefaultTextStyle(
+                    style: const TextStyle(
+                      color: Color(0xFF00020B),
+                      fontSize: 30,
+                    ),
+                    child: Text("Abidjan"),
+                  ),
+                  DefaultTextStyle(
+                    style: const TextStyle(
+                      color: Color(0xFF00020B),
+                      fontSize: 15,
+                    ),
+                    child: Text(
+                      "${Time.days[time.weekday - 1]} : ${time.hour > 12 ? time.hour - 12 : time.hour}:${time.minute} ${time.hour > 12 ? "PM" : "AM"}",
+                    ),
+                  ),
+                ],
               ),
             ),
+            Center(child: Image.asset("assets/sun_cloud_angled_rain.png")),
             Center(
-              child: Container(
-                margin: EdgeInsets.only(top: 10),
-                child: DefaultTextStyle(
-                  style: const TextStyle(
-                    color: Color(0xFF00020B),
-                    fontSize: 15,
+              child: Column(
+                children: [
+                  DefaultTextStyle(
+                    style: const TextStyle(
+                      color: Color(0xFF151A20),
+                      fontSize: 40,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    child: Text("${weather.temperature.toInt()}°"),
                   ),
-                  child: Text("MONDAY : 7:00 AM"),
-                ),
-              ),
-            ),
-            Container(
-              margin: EdgeInsets.only(top: 40),
-              child: Center(
-                child: Image.asset("assets/sun_cloud_angled_rain.png"),
-              ),
-            ),
-            Center(
-              child: Container(
-                margin: EdgeInsets.only(top: 30),
-                child: DefaultTextStyle(
-                  style: const TextStyle(
-                    color: Color(0xFF151A20),
-                    fontSize: 40,
-                    fontWeight: FontWeight.w300,
+                  DefaultTextStyle(
+                    style: const TextStyle(
+                      color: Color(0xFF151A20),
+                      fontSize: 20,
+                      fontWeight: FontWeight.w300,
+                      height: 1.5,
+                    ),
+                    child: Text(
+                      weather.description,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                  child: Text("22°C"),
-                ),
-              ),
-            ),
-            Center(
-              child: Container(
-                margin: EdgeInsets.only(top: 5),
-                child: DefaultTextStyle(
-                  style: const TextStyle(
-                    color: Color(0xFF151A20),
-                    fontSize: 20,
-                    fontWeight: FontWeight.w300,
-                    height: 1.5,
-                  ),
-                  child: Text(
-                    "Good morning \nWassim",
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+                ],
               ),
             ),
 
-            Container(
-              margin: EdgeInsets.only(top: 10),
-              child: Row(
-                children: [
-                  infosTown(
-                    imagePath: "assets/sunrise.png",
-                    infoTtile: "SUNRISE",
-                    infoData: "7:00",
+            Row(
+              spacing: 10,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                infosTown(
+                  imagePath: "assets/sunrise.png",
+                  infoTtile: "SUNRISE",
+                  infoData:
+                      "${weather.sunrise?.hour}:${weather.sunrise?.minute}",
+                ),
+                SizedBox(
+                  height: 30,
+                  child: VerticalDivider(
+                    color: Color.fromARGB(144, 21, 26, 32),
+                    thickness: 1,
+                    width: 20,
+                  ),
+                ),
+                infosTown(
+                  imagePath: "assets/humidity.png",
+                  infoTtile: "HUMIDITY",
+                  infoData: "${weather.humidity.toInt()}%",
+                ),
+                SizedBox(
+                  height: 30,
+                  child: VerticalDivider(
+                    color: Color.fromARGB(144, 21, 26, 32),
+                    thickness: 1,
+                    width: 20,
+                  ),
+                ),
+                infosTown(
+                  imagePath: "assets/wind.png",
+                  infoTtile: "WIND",
+                  infoData: "${weather.windSpeed}m/s",
+                ),
+              ],
+            ),
+            AnimatedPositioned(
+              duration: Duration(seconds: 1),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  DefaultTextStyle(
+                    style: const TextStyle(
+                      color: Color.fromARGB(106, 21, 26, 32),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w300,
+                      height: 1.5,
+                    ),
+                    child: Text("Swip to see options"),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Transform.rotate(
+                        angle: -pi / 2.0,
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          color: Color.fromARGB(50, 21, 26, 32),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

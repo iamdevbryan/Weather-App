@@ -60,6 +60,8 @@ flutter:
   assets:
     - assets/sun_cloud_angled_rain.png
     - assets/sunrise.png
+    - assets/humidity.png
+    - assets/wind.png
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 
